@@ -51,6 +51,19 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+# Optional app attribution sent to OpenRouter as request headers.
+OPENROUTER_HTTP_REFERER = (
+    os.getenv("OPENROUTER_HTTP_REFERER", "https://github.com/Anil-matcha/AI-Youtube-Shorts-Generator").strip()
+    or "https://github.com/Anil-matcha/AI-Youtube-Shorts-Generator"
+)
+# Sent as the X-OpenRouter-Title header.
+OPENROUTER_APP_TITLE = (
+    os.getenv("OPENROUTER_APP_TITLE", "AI YouTube Shorts Generator").strip()
+    or "AI YouTube Shorts Generator"
+)
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
 LOCAL_WHISPER_MODEL = os.getenv("LOCAL_WHISPER_MODEL", "base")
 LOCAL_WHISPER_DEVICE = os.getenv("LOCAL_WHISPER_DEVICE", "auto")  # auto / cpu / cuda
@@ -132,4 +145,14 @@ def require_gemini_key() -> str:
         "Local mode needs a Gemini key when LLM_PROVIDER=gemini. Add it to your .env or export it, "
         "or switch LLM_PROVIDER back to openai.",
         expected_prefix="AIza",
+    )
+
+
+def require_openrouter_key() -> str:
+    return _require_key(
+        OPENROUTER_API_KEY,
+        "OPENROUTER_API_KEY",
+        "Local mode needs an OpenRouter key when LLM_PROVIDER=openrouter. Add it to your .env or export it, "
+        "or switch LLM_PROVIDER back to openai.",
+        expected_prefix="sk-or-",
     )

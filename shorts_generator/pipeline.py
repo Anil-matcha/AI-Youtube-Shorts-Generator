@@ -3,13 +3,19 @@
 Two modes:
   * mode="api"   (default) — MuAPI does download / transcribe / LLM / autocrop.
                               Fast, no local deps, pay-per-call.
-  * mode="local"            — yt-dlp + faster-whisper + OpenAI or Gemini + ffmpeg/opencv.
-                              Self-hosted, LLM_PROVIDER selects OpenAI or Gemini.
+  * mode="local"            — yt-dlp + faster-whisper + OpenAI, Gemini, or OpenRouter + ffmpeg/opencv.
+                              Self-hosted, LLM_PROVIDER selects OpenAI, Gemini, or OpenRouter.
 """
 from typing import Dict, List, Optional
 
 from .clipper import crop_highlights
-from .config import LLM_PROVIDER, require_api_key, require_gemini_key, require_openai_key
+from .config import (
+    LLM_PROVIDER,
+    require_api_key,
+    require_gemini_key,
+    require_openai_key,
+    require_openrouter_key,
+)
 from .downloader import download_youtube
 from .highlights import call_muapi_llm, get_highlights
 from .transcriber import transcribe
@@ -105,7 +111,7 @@ def generate_shorts(
         download_format: source resolution ("360" / "480" / "720" / "1080").
         language: ISO-639-1 to force Whisper language detection.
         mode: "api" (default, MuAPI) or "local" (yt-dlp + faster-whisper +
-            OpenAI or Gemini + ffmpeg).
+            OpenAI, Gemini, or OpenRouter + ffmpeg).
 
     Returns:
         {
@@ -123,8 +129,12 @@ def generate_shorts(
             require_openai_key()
         elif provider == "gemini":
             require_gemini_key()
+        elif provider == "openrouter":
+            require_openrouter_key()
         else:
-            raise RuntimeError(f"Unknown LLM_PROVIDER={provider!r}. Use 'openai' or 'gemini'.")
+            raise RuntimeError(
+                f"Unknown LLM_PROVIDER={provider!r}. Use 'openai', 'gemini', or 'openrouter'."
+            )
         return _run_local(youtube_url, num_clips, aspect_ratio, download_format, language)
     if mode == "api":
         require_api_key()
