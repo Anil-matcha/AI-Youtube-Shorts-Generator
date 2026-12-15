@@ -46,6 +46,8 @@ def _load_face_cascade():
 
 def _cut_subclip(source_path: str, start: float, end: float, out_path: str) -> str:
     """ffmpeg -ss start -to end → re-encoded mp4 with audio."""
+    source_path = os.path.abspath(os.path.expanduser(source_path))
+    out_path = os.path.abspath(os.path.expanduser(out_path))
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-i", source_path,
@@ -205,6 +207,8 @@ def _reframe_crop(in_path: str, out_path: str, target_ratio: float) -> str:
 
 def _reframe_vertical(in_path: str, out_path: str, aspect_ratio: str, fit: str = "crop") -> str:
     """Reframe the cut clip to the target aspect ratio using the requested strategy."""
+    in_path = os.path.abspath(os.path.expanduser(in_path))
+    out_path = os.path.abspath(os.path.expanduser(out_path))
     target_ratio = _ratio(aspect_ratio)
     if fit == "crop":
         return _reframe_crop(in_path, out_path, target_ratio)
@@ -239,7 +243,7 @@ def crop_highlights_local(
     out_dir: Optional[str] = None,
     fit: str = "crop",
 ) -> List[Dict]:
-    out_dir = out_dir or LOCAL_OUTPUT_DIR
+    out_dir = os.path.abspath(os.path.expanduser(out_dir or LOCAL_OUTPUT_DIR))
     os.makedirs(out_dir, exist_ok=True)
     results: List[Dict] = []
     for i, h in enumerate(highlights, 1):
