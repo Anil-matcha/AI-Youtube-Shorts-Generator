@@ -21,6 +21,7 @@ def _run_local(
     aspect_ratio: str,
     download_format: str,
     language: Optional[str],
+    fit: str = "crop",
 ) -> Dict:
     from .local.clipper import crop_highlights_local
     from .local.downloader import download_youtube_local
@@ -41,9 +42,9 @@ def _run_local(
         raise RuntimeError("Highlight generator returned zero clips.")
 
     top = sorted(all_highlights, key=lambda h: int(h.get("score", 0)), reverse=True)[:num_clips]
-    print(f"[pipeline/local] cropping {len(top)} of {len(all_highlights)} candidates", flush=True)
+    print(f"[pipeline/local] cropping {len(top)} of {len(all_highlights)} candidates (fit={fit})", flush=True)
 
-    shorts = crop_highlights_local(source_path, top, aspect_ratio=aspect_ratio)
+    shorts = crop_highlights_local(source_path, top, aspect_ratio=aspect_ratio, fit=fit)
 
     return {
         "mode": "local",
@@ -95,6 +96,7 @@ def generate_shorts(
     download_format: str = "720",
     language: Optional[str] = None,
     mode: str = "api",
+    fit: str = "crop",
 ) -> Dict:
     """Run the full pipeline and return a structured result.
 
@@ -106,6 +108,10 @@ def generate_shorts(
         language: ISO-639-1 to force Whisper language detection.
         mode: "api" (default, MuAPI) or "local" (yt-dlp + faster-whisper +
             OpenAI or Gemini + ffmpeg).
+        fit: local mode only — how to reach the target ratio. "crop" slides a
+            face-tracked window across the frame (large subject, but anything
+            spanning the full source width is cut off), "blur" / "letterbox"
+            shrink the whole frame into the target canvas instead.
 
     Returns:
         {
@@ -125,7 +131,7 @@ def generate_shorts(
             require_gemini_key()
         else:
             raise RuntimeError(f"Unknown LLM_PROVIDER={provider!r}. Use 'openai' or 'gemini'.")
-        return _run_local(youtube_url, num_clips, aspect_ratio, download_format, language)
+        return _run_local(youtube_url, num_clips, aspect_ratio, download_format, language, fit=fit)
     if mode == "api":
         require_api_key()
         return _run_api(youtube_url, num_clips, aspect_ratio, download_format, language)
