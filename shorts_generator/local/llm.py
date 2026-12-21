@@ -8,6 +8,21 @@ from ..config import (
 )
 
 
+def _openai_chat_params(model: str) -> dict:
+    """Extra Chat Completions params for the configured OpenAI model.
+
+    GPT-6 models are reasoning models: they reject a non-default
+    ``temperature`` unless reasoning is off, and OpenAI's migration guide
+    recommends starting GPT-4.x workloads at ``reasoning_effort="none"``.
+    Older models reject ``reasoning_effort`` outright, so only send it
+    for GPT-6 model IDs.
+    """
+    params = {"temperature": 0.7}
+    if model.strip().lower().startswith("gpt-6"):
+        params["reasoning_effort"] = "none"
+    return params
+
+
 def call_openai_llm(prompt: str) -> str:
     """OpenAI Chat Completions backend used by --mode local."""
     try:
@@ -21,7 +36,7 @@ def call_openai_llm(prompt: str) -> str:
     client = OpenAI(api_key=require_openai_key())
     response = client.chat.completions.create(
         model=OPENAI_MODEL,
-        temperature=0.7,
+        **_openai_chat_params(OPENAI_MODEL),
         messages=[{"role": "user", "content": prompt}],
     )
     return response.choices[0].message.content or ""
